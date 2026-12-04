@@ -21,6 +21,11 @@ def _truncated_print(v, lim:int=80) -> None:
     else:
         print(vs[:lim] + ' ...')
 
+def _formatted_time(t:float) -> str:
+    if t < 1:
+        return f'{t*1000:.4f} ms'
+    return f'{t:.4f} s'
+
 def eval_input(inp):
     if isinstance(inp, str) and inp.startswith('eval~~'):
         return eval( inp.removeprefix('eval~~') )
@@ -34,13 +39,17 @@ def check_soln(
     nargs:int,
     display:bool=False
 ) -> bool:
-    inp_e = eval_input(inp)
     # validate the results
     inp_e = eval_input(inp)
+
+    t_start = time.time()
     result = func( deepcopy(inp_e) ) if nargs == 1 else func( *deepcopy(inp_e) )
+    t_end = time.time()
+
     success = validation_func(result, out)
     
     if display:
+        print(f'Solution Time: {_formatted_time(t_end-t_start)}')
         print(f'Calculated Output [{func.__name__}]')
         _truncated_print(result)
         if success:
@@ -65,7 +74,7 @@ def time_soln(
     
     time_results = timeit.repeat(
         lambda: func(inp_e) if nargs == 1 else func(*inp_e),
-        number=100,
+        number=number,
         repeat=repeat
     )
     best_time = min(time_results)

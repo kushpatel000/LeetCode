@@ -1,0 +1,90 @@
+# 2086. Minimum Number of Food Buckets to Feed the Hamsters [Medium]
+# https://leetcode.com/problems/minimum-number-of-food-buckets-to-feed-the-hamsters 
+
+#  You are given a 0-indexed string hamsters where hamsters[i] is either:
+#  'H' indicating that there is a hamster at index i, or
+#  '.' indicating that index i is empty.
+#  You will add some number of food buckets at the empty indices in order to feed
+#  the hamsters. A hamster can be fed if there is at least one food bucket to its
+#  left or to its right. More formally, a hamster at index i can be fed if you
+#  place a food bucket at index i - 1 and/or at index i + 1.
+#  Return the minimum number of food buckets you should place at empty indices to
+#  feed all the hamsters or -1 if it is impossible to feed all of them.
+#  Example 1:
+#  Input: hamsters = "H..H"
+#  Output: 2
+#  Explanation: We place two food buckets at indices 1 and 2.
+#  It can be shown that if we place only one food bucket, one of the hamsters will
+#  not be fed.
+#  Example 2:
+#  Input: hamsters = ".H.H."
+#  Output: 1
+#  Explanation: We place one food bucket at index 2.
+#  Example 3:
+#  Input: hamsters = ".HHH."
+#  Output: -1
+#  Explanation: If we place a food bucket at every empty index as shown, the
+#  hamster at index 2 will not be able to eat.
+#  Constraints:
+#  1 <= hamsters.length <= 10^5
+#  hamsters[i] is either'H' or '.'.
+
+###############################################################################
+###############################################################################
+
+from typing import List
+import test_suite as ts
+
+class Solution:
+    def minimumBuckets(self, hamsters: str) -> int:
+        if 'HHH' in hamsters or hamsters.startswith('HH') or hamsters.endswith('HH'):
+            return -1
+
+        # greedily add buckets that can feed two hamsters
+        buckets = 0
+        while 'H.H' in hamsters:
+            buckets += 1
+            hamsters = hamsters.replace('H.H', "...", 1)
+
+        # each remaining hamster needs its own bucket
+        return buckets + hamsters.count('H')
+
+
+    # def minimumBuckets_opt(self, hamsters: str) -> int:
+    #     if 'HHH' in hamsters or hamsters.startswith('HH') or hamsters.endswith('HH'):
+    #         return -1
+
+    #     hamsters = list(hamsters)
+    #     # greedily add buckets that can feed two hamsters
+    #     buckets = 0
+    #     for i in range(len(hamsters)-2):
+    #         if hamsters[i:i+3] == ['H','.','H']:
+    #             buckets += 1
+    #             hamsters[i] = '.'
+    #             hamsters[i+2] = '.'
+        
+    #     # each remaining hamster needs its own bucket
+    #     return buckets + hamsters.count('H')
+
+
+
+if __name__ == '__main__':
+    print('\n'*10)
+
+
+    sol = Solution()
+
+    test_funcs = [
+        sol.minimumBuckets,
+        # sol.minimumBuckets_opt
+    ]
+
+    test_cases = ts.load_test_cases(__file__)
+
+    ts.test_all(
+        test_cases,
+        test_funcs,
+        # check_thresh = 1e-5,
+        display = True,
+        test_only = True
+    )
